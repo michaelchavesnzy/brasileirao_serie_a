@@ -60,6 +60,16 @@ GET /competitions/BSA/scorers
 
 ------------------------------------------------------------------------
 
+## 🏗️ Arquitetura
+
+![Diagrama de arquitetura](docs/arquitetura/arquitetura.svg)
+
+Detalhes dos componentes, do fluxo de dados, do CI/CD e das decisões em
+[docs/arquitetura](docs/arquitetura/README.md). O arquivo editável é o
+[`arquitetura.excalidraw`](docs/arquitetura/arquitetura.excalidraw).
+
+------------------------------------------------------------------------
+
 ## 🚀 Como rodar localmente
 
     clone o repositório do GitHub na sua máquina
