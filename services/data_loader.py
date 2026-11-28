@@ -1,11 +1,13 @@
 from api.football import FootballApi
 from etl import transform_json
 from dotenv import load_dotenv
-import pandas as pd
+import streamlit as st
 
+load_dotenv()
+
+# Cache de 10 minutos para não estourar o limite de requisições da API
+@st.cache_data(ttl=600, show_spinner=False)
 def load_data():
-
-    load_dotenv()
 
     api = FootballApi()
 
@@ -23,7 +25,7 @@ def load_data():
         
         "partidas":
 
-            transform_json.transform_mactches(
+            transform_json.transform_matches(
                 api.get_matches()
             ),
 

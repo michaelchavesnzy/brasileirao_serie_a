@@ -53,7 +53,7 @@ def transform_standings(raw_json):
     
     return df
 
-def transform_mactches(raw_json):
+def transform_matches(raw_json):
 
     df = pd.json_normalize(raw_json['matches'])
 
