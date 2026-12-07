@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Dados indisponíveis · Brasileirão Série A{% endblock %}
+{% block conteudo %}
+<section class="card erro">
+  <span class="erro__ic" aria-hidden="true">!</span>
+  <h1>Não foi possível carregar o campeonato</h1>
+  <p>{{ mensagem }}</p>
+  <p class="texto-suave">Os dados vêm da API football-data.org. Tente de novo em alguns instantes.</p>
+  <a class="botao" href="/">Tentar novamente</a>
+</section>
+{% endblock %}

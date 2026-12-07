@@ -1,4 +1,4 @@
-name: Build and Push Streamlit Image
+name: Build and Push Image
 
 on:
   push:
@@ -15,6 +15,16 @@ jobs:
     steps:
       - name: Checkout código
         uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rodar testes
+        run: |
+          pip install -r requirements-dev.txt
+          pytest -q
 
       - name: Login no GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin

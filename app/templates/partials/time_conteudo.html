@@ -1,0 +1,319 @@
+{% from "macros.html" import escudo, forma, zona, res, dificuldade %}
+{% set p = r.perfil %}
+{% set k = r.kpis %}
+{% set n = r.total_times %}
+<div class="pagina-time" data-titulo="{{ p.nome }} · Análise · Brasileirão Série A" data-id-time="{{ p.id_time }}">
+
+<!-- 1. Perfil -->
+<section class="hero hero--time zona-borda--{{ p.zona.chave }}">
+  <div class="hero__id">
+    {{ escudo(p.escudo, p.sigla, "xl") }}
+    <div>
+      <p class="sobretitulo">{{ zona(p.zona) }}</p>
+      <h1>{{ p.nome }}</h1>
+      {% if p.nome_completo and p.nome_completo != p.nome %}<p class="hero__sub">{{ p.nome_completo }}</p>{% endif %}
+      <div class="hero__forma"><span class="texto-suave">Últimos 5</span> {{ forma(p.forma) }}</div>
+    </div>
+  </div>
+  <div class="hero__posicao" aria-label="{{ p.posicao }}º colocado">
+    <span class="hero__pos-num">{{ p.posicao }}<sup>º</sup></span>
+    <span class="hero__pos-rot">de {{ n }}</span>
+  </div>
+  <div class="hero__stats">
+    <div class="stat"><span class="stat__valor">{{ p.pontos }}</span><span class="stat__rotulo">pontos em {{ p.jogos }} jogos</span></div>
+    <div class="stat"><span class="stat__valor">{{ '%.0f' | format(p.aproveitamento) }}%</span><span class="stat__rotulo">aproveitamento</span></div>
+    <div class="stat"><span class="stat__valor">{{ p.vitorias }}<small>V</small> {{ p.empates }}<small>E</small> {{ p.derrotas }}<small>D</small></span><span class="stat__rotulo">campanha</span></div>
+    <div class="stat"><span class="stat__valor">{{ p.sg | sinal }}</span><span class="stat__rotulo">saldo ({{ p.gm }} pró, {{ p.gc }} contra)</span></div>
+  </div>
+  <div class="distancias">
+    <div class="dist {% if p.atras_lider == 0 %}dist--pos{% endif %}">
+      <span>{{ 'Líder' if p.atras_lider == 0 else p.atras_lider ~ ' pts' }}</span><small>{{ '' if p.atras_lider == 0 else 'atrás do líder' }}</small>
+    </div>
+    <div class="dist {% if p.dist_g4 >= 0 %}dist--pos{% else %}dist--neg{% endif %}">
+      <span>{{ p.dist_g4 | sinal }} pts</span><small>em relação ao 4º (G4)</small>
+    </div>
+    <div class="dist {% if p.dist_g6 >= 0 %}dist--pos{% else %}dist--neg{% endif %}">
+      <span>{{ p.dist_g6 | sinal }} pts</span><small>em relação ao 6º</small>
+    </div>
+    <div class="dist {% if p.folga_z4 > 0 %}dist--pos{% else %}dist--neg{% endif %}">
+      <span>{{ p.folga_z4 | sinal }} pts</span><small>sobre o {{ n - 3 }}º (Z4)</small>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Indicadores -->
+<section class="kpis">
+  <div class="kpi">
+    <span class="kpi__rot">Pontos por jogo</span>
+    <span class="kpi__val">{{ '%.2f' | format(k.ppj) | replace('.', ',') }}</span>
+    <span class="kpi__det">{{ '%.2f' | format(k.ppj_ult10) | replace('.', ',') }} nos últimos 10</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi__rot">Gols marcados / jogo</span>
+    <span class="kpi__val">{{ '%.2f' | format(k.gm_j) | replace('.', ',') }}</span>
+    <span class="kpi__det"><b>{{ k.rank_gm_j }}º</b> ataque da liga</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi__rot">Gols sofridos / jogo</span>
+    <span class="kpi__val">{{ '%.2f' | format(k.gc_j) | replace('.', ',') }}</span>
+    <span class="kpi__det"><b>{{ k.rank_gc_j }}º</b> defesa da liga</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi__rot">Jogos sem sofrer gol</span>
+    <span class="kpi__val">{{ k.cs }}</span>
+    <span class="kpi__det">{{ '%.0f' | format(k.cs_pct) }}% dos jogos</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi__rot">Jogos sem marcar</span>
+    <span class="kpi__val">{{ k.sem_marcar }}</span>
+    <span class="kpi__det">{{ '%.0f' | format(100 * k.sem_marcar / k.j if k.j else 0) }}% dos jogos</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi__rot">Sequência atual</span>
+    <span class="kpi__val kpi__val--txt">{{ r.sequencias.atual }}</span>
+    <span class="kpi__det">Recorde: {{ r.sequencias.vitorias }} vitórias seguidas</span>
+  </div>
+</section>
+
+<!-- 3. Leitura rápida + radar -->
+<div class="grade grade--2">
+  <section class="card">
+    <div class="card__cab"><h2>Leitura rápida</h2><p class="texto-suave">Destaques gerados a partir dos números</p></div>
+    <ul class="insights">
+      {% for i in r.insights %}
+      <li class="insight insight--{{ i.tipo }}">
+        <span class="insight__ic" aria-hidden="true">{{ {'pos':'▲','neg':'▼','neu':'●'}[i.tipo] }}</span>
+        <span>{{ i.texto }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="card__cab card__cab--sub"><h3>Sequências na temporada</h3></div>
+    <div class="sequencias">
+      <div><b>{{ r.sequencias.invicta }}</b><span>jogos de invencibilidade</span></div>
+      <div><b>{{ r.sequencias.vitorias }}</b><span>vitórias seguidas</span></div>
+      <div><b>{{ r.sequencias.sem_vencer }}</b><span>jogos sem vencer</span></div>
+      <div><b>{{ r.sequencias.derrotas }}</b><span>derrotas seguidas</span></div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card__cab">
+      <h2>Perfil x média da liga</h2>
+      <p class="texto-suave">Cada eixo vai de 0 (pior time da liga) a 100 (melhor)</p>
+    </div>
+    <div class="grafico grafico--radar" data-grafico="radar"></div>
+    <table class="tabela tabela--compacta">
+      <thead><tr><th>Indicador</th><th class="num">{{ p.sigla }}</th><th class="num">Média</th><th class="num">Ranking</th></tr></thead>
+      <tbody>
+        {% for d in r.radar.detalhes %}
+        <tr>
+          <td>{{ d.rotulo }}</td><td class="num">{{ d.valor }}</td><td class="num texto-suave">{{ d.media }}</td>
+          <td class="num"><span class="rank rank--{{ d.nivel }}">{{ d.rank }}º</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<!-- 4. Evolução -->
+<div class="grade grade--2">
+  <section class="card">
+    <div class="card__cab"><h2>Posição rodada a rodada</h2><p class="texto-suave">Faixas: G4, pré-Libertadores e Z4</p></div>
+    <div class="grafico" data-grafico="posicao"></div>
+  </section>
+  <section class="card">
+    <div class="card__cab"><h2>Pontos x linhas de corte</h2><p class="texto-suave">Pontos acumulados comparados ao líder, ao 4º e ao {{ n - 3 }}º de cada rodada</p></div>
+    <div class="grafico" data-grafico="pontos"></div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card__cab"><h2>Gols por jogo</h2><p class="texto-suave">Marcados (acima) e sofridos (abaixo) em cada rodada</p></div>
+  <div class="grafico grafico--baixo" data-grafico="gols_jogo"></div>
+</section>
+
+<!-- 5. Casa x fora, faixas de adversário -->
+<div class="grade grade--2">
+  <section class="card">
+    <div class="card__cab"><h2>Casa x fora</h2><p class="texto-suave">Campanha separada por mando de campo</p></div>
+    <div class="mando">
+      {% for chave, rotulo in [('casa', 'Em casa'), ('fora', 'Fora de casa')] %}
+      {% set m = r.casa_fora[chave] %}
+      <div class="mando__col">
+        <h3>{{ rotulo }}</h3>
+        <div class="mando__aprov">{{ '%.0f' | format(m.aprov) }}<small>%</small></div>
+        <span class="medidor medidor--grande"><span style="width: {{ m.aprov }}%"></span></span>
+        <dl class="mando__lista">
+          <div><dt>Jogos</dt><dd>{{ m.j }}</dd></div>
+          <div><dt>V / E / D</dt><dd>{{ m.v }} / {{ m.e }} / {{ m.d }}</dd></div>
+          <div><dt>Pontos</dt><dd>{{ m.pts }}</dd></div>
+          <div><dt>Gols</dt><dd>{{ m.gm }} : {{ m.gc }}</dd></div>
+        </dl>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <div class="card__cab"><h2>Contra quem pontua</h2><p class="texto-suave">Aproveitamento por faixa da tabela do adversário (posição atual)</p></div>
+    <div class="faixas">
+      {% for f in r.faixas %}
+      <div class="faixa">
+        <div class="faixa__cab"><strong>{{ f.rotulo }}</strong><span class="texto-suave">{{ f.j }} jogos · {{ f.v }}V {{ f.e }}E {{ f.d }}D · {{ f.gm }}:{{ f.gc }}</span></div>
+        <div class="faixa__barra">
+          <span class="medidor medidor--grande"><span style="width: {{ f.aprov }}%"></span></span>
+          <b>{{ '%.0f' | format(f.aprov) }}%</b>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="card__cab card__cab--sub"><h3>Placares mais frequentes</h3></div>
+    <div class="placares">
+      {% for pl in r.placares %}
+      <div class="placar-chip placar-chip--{{ pl.resultado }}"><span>{{ pl.placar }}</span><small>{{ pl.qtd }}×</small></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<!-- 6. Próximo adversário -->
+{% if r.proximo %}
+{% set px = r.proximo %}
+{% set adv = px.adversario %}
+<section class="card card--destaque">
+  <div class="card__cab">
+    <h2>Próximo jogo</h2>
+    <p class="texto-suave">Rodada {{ px.jogo.rodada }} · {{ px.jogo.data | data_br }} · {{ 'em casa' if px.jogo.mando == 'casa' else 'fora de casa' }}</p>
+  </div>
+  <div class="confronto">
+    <div class="confronto__lado">
+      {{ escudo(p.escudo, p.sigla, "lg") }}
+      <strong>{{ p.nome }}</strong>
+      <span class="texto-suave">{{ p.posicao }}º · {{ p.pontos }} pts</span>
+      {{ forma(p.forma) }}
+    </div>
+    <div class="confronto__meio">
+      <span class="confronto__x">×</span>
+      <span class="confronto__placar-vantagem">Vantagem em <b>{{ px.vantagens }}</b> de {{ px.total_criterios }} critérios</span>
+      {% if px.confronto_turno %}
+      <span class="texto-suave">1º turno: {{ px.confronto_turno.gm }} × {{ px.confronto_turno.gc }} ({{ 'casa' if px.confronto_turno.mando == 'casa' else 'fora' }})</span>
+      {% endif %}
+    </div>
+    <div class="confronto__lado">
+      <a href="/time/{{ adv.id_time }}" hx-get="/time/{{ adv.id_time }}" hx-target="#conteudo" hx-push-url="true">{{ escudo(adv.escudo, adv.sigla, "lg") }}</a>
+      <strong>{{ adv.nome }}</strong>
+      <span class="texto-suave">{{ adv.posicao }}º · {{ adv.pontos }} pts</span>
+      {{ forma(adv.forma) }}
+    </div>
+  </div>
+  <div class="comparativo">
+    {% for c in px.comparativo %}
+    {% set total_barra = (c.barra_time + c.barra_adv) or 1 %}
+    <div class="comp">
+      <span class="comp__val {% if c.vantagem == 'time' %}is-melhor{% endif %}">{{ c.time }}</span>
+      <div class="comp__centro">
+        <span class="comp__rot">{{ c.rotulo }}</span>
+        <div class="comp__barras">
+          <span class="comp__b comp__b--time {% if c.vantagem == 'time' %}is-melhor{% endif %}" style="width: {{ 100 * c.barra_time / total_barra }}%"></span>
+          <span class="comp__b comp__b--adv {% if c.vantagem == 'adv' %}is-melhor{% endif %}" style="width: {{ 100 * c.barra_adv / total_barra }}%"></span>
+        </div>
+      </div>
+      <span class="comp__val {% if c.vantagem == 'adv' %}is-melhor{% endif %}">{{ c.adv }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="nota">Destaque em negrito indica quem leva vantagem no critério. Em posição e gols sofridos, menor é melhor.</p>
+</section>
+{% endif %}
+
+<!-- 7. Reta final: calendário e projeção -->
+<div class="grade grade--2">
+  <section class="card">
+    <div class="card__cab">
+      <h2>Calendário restante</h2>
+      <p class="texto-suave">
+        {% if r.calendario.restantes %}
+        {{ r.calendario.restantes }} jogos ({{ r.calendario.casa_restantes }} em casa) · {{ r.calendario.pontos_em_disputa }} pontos em disputa
+        {% else %}Temporada encerrada para o time{% endif %}
+      </p>
+    </div>
+    {% if r.calendario.restantes %}
+    <div class="sos">
+      <div><b>{{ r.calendario.rank_dificuldade }}º<small>/{{ n }}</small></b><span>em dificuldade (1º = calendário mais duro)</span></div>
+      <div><b>{{ r.calendario.media_pos_restante }}</b><span>posição média dos próximos adversários</span></div>
+      <div><b>{{ r.calendario.media_pos_jogados }}</b><span>posição média dos já enfrentados</span></div>
+    </div>
+    <ul class="jogos">
+      {% for j in r.calendario.jogos[:8] %}
+      <li class="jogo">
+        <span class="jogo__rod">R{{ j.rodada }}</span>
+        <span class="jogo__mando jogo__mando--{{ j.mando }}">{{ 'Casa' if j.mando == 'casa' else 'Fora' }}</span>
+        <a class="clube" href="/time/{{ j.id_adv }}" hx-get="/time/{{ j.id_adv }}" hx-target="#conteudo" hx-push-url="true">{{ escudo(j.adv_escudo, j.adv_sigla, "sm") }}<span>{{ j.adv_nome }}</span></a>
+        <span class="texto-suave jogo__pos">{{ j.adv_posicao }}º</span>
+        <span class="jogo__data texto-suave">{{ j.data | data_br }}</span>
+        {{ dificuldade(j.dificuldade) }}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  <section class="card">
+    <div class="card__cab">
+      <h2>Projeção para a rodada {{ r.projecao.total_rodadas }}</h2>
+      <p class="texto-suave">Pontos finais se o time e os concorrentes mantiverem o ritmo atual</p>
+    </div>
+    <div class="grafico grafico--baixo" data-grafico="projecao"></div>
+    <div class="projecao">
+      <div><b>{{ r.projecao.ritmo_temporada }}</b><span>pts no ritmo da temporada</span></div>
+      <div><b>{{ r.projecao.ritmo_recente }}</b><span>pts no ritmo dos últimos 10</span></div>
+      <div><b>{{ r.projecao.maximo }}</b><span>pts no máximo possível</span></div>
+    </div>
+    <p class="nota">Linhas de corte projetadas: líder {{ r.projecao.lider }}, G4 {{ r.projecao.corte_g4 }}, G6 {{ r.projecao.corte_g6 }}, fora do Z4 {{ r.projecao.corte_z4 }} pontos. É uma estimativa simples por pontos por jogo, sem modelo probabilístico.</p>
+  </section>
+</div>
+
+<!-- 8. Elenco e últimos jogos -->
+<div class="grade grade--2">
+  <section class="card">
+    <div class="card__cab"><h2>Artilheiros do time</h2><p class="texto-suave">Entre os principais goleadores do campeonato</p></div>
+    {% if r.artilheiros %}
+    <ul class="art">
+      {% for a in r.artilheiros %}
+      <li>
+        <div><strong>{{ a.jogador }}</strong><small class="texto-suave">{{ a.jogos }} jogos · {{ a.assistencias }} assist. · {{ a.penaltis }} pên.</small></div>
+        <div class="art__gols"><b>{{ a.gols }}</b> gols</div>
+        <div class="art__part"><span class="medidor"><span style="width: {{ a.participacao }}%"></span></span><small>{{ '%.0f' | format(a.participacao) }}% dos gols do time</small></div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="vazio">Nenhum jogador do time aparece entre os artilheiros listados pela API.</p>
+    {% endif %}
+    <div class="card__cab card__cab--sub"><h3>Gols por partida</h3></div>
+    <div class="grafico grafico--baixo" data-grafico="gols_dist"></div>
+  </section>
+  <section class="card">
+    <div class="card__cab"><h2>Últimos jogos</h2></div>
+    {% if r.ultimos %}
+    <ul class="jogos">
+      {% for j in r.ultimos %}
+      <li class="jogo jogo--res">
+        <span class="jogo__rod">R{{ j.rodada }}</span>
+        {{ res(j.resultado) }}
+        <span class="jogo__placar">{{ j.gm }} × {{ j.gc }}</span>
+        <a class="clube" href="/time/{{ j.id_adv }}" hx-get="/time/{{ j.id_adv }}" hx-target="#conteudo" hx-push-url="true">{{ escudo(j.adv_escudo, j.adv_sigla, "sm") }}<span>{{ j.adv_nome }}</span></a>
+        <span class="jogo__mando jogo__mando--{{ j.mando }}">{{ 'Casa' if j.mando == 'casa' else 'Fora' }}</span>
+        <span class="jogo__data texto-suave">{{ j.data | data_br(False) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="vazio">Ainda não há jogos finalizados.</p>
+    {% endif %}
+  </section>
+</div>
+
+<script type="application/json" id="dados-graficos">{{ {
+  "radar": r.radar, "evolucao": r.evolucao, "por_rodada": r.por_rodada,
+  "projecao": r.projecao, "pontos_atual": p.pontos, "gols_dist": r.gols_dist, "sigla": p.sigla
+} | tojson_safe }}</script>
+</div>

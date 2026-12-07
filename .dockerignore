@@ -3,5 +3,12 @@ __pycache__/
 *.pyo
 *.pyd
 venv/
+.venv/
 .env
 .git/
+.github/
+.claude/
+tests/
+docs/
+pytest.ini
+requirements-dev.txt
