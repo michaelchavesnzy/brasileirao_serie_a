@@ -1,0 +1,32 @@
+{% macro escudo(url, sigla, tamanho="md") -%}
+<span class="escudo escudo--{{ tamanho }}" data-sigla="{{ sigla }}">
+  {%- if url -%}
+  <img src="{{ url }}" alt="" loading="lazy" onerror="this.remove()">
+  {%- endif -%}
+  <span class="escudo__sigla" aria-hidden="true">{{ sigla }}</span>
+</span>
+{%- endmacro %}
+
+{% macro forma(lista) -%}
+<span class="forma" aria-label="Últimos jogos: {{ lista | join(', ') }}">
+  {%- for r in lista -%}
+  <span class="res res--{{ r }}" title="{{ {'V':'Vitória','E':'Empate','D':'Derrota'}[r] }}">{{ r }}</span>
+  {%- else -%}
+  <span class="texto-suave">—</span>
+  {%- endfor -%}
+</span>
+{%- endmacro %}
+
+{% macro zona(z) -%}
+<span class="zona zona--{{ z.chave }}">{{ z.rotulo }}</span>
+{%- endmacro %}
+
+{% macro res(r) -%}
+<span class="res res--{{ r }}" title="{{ {'V':'Vitória','E':'Empate','D':'Derrota'}[r] }}">{{ r }}</span>
+{%- endmacro %}
+
+{% macro dificuldade(n) -%}
+<span class="dif" aria-label="Dificuldade {{ n }} de 5" title="Dificuldade {{ n }} de 5">
+  {%- for i in range(5) -%}<i class="{% if i < n %}on{% endif %}"></i>{%- endfor -%}
+</span>
+{%- endmacro %}

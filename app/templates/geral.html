@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% from "macros.html" import escudo, forma, zona %}
+{% block conteudo %}
+<section class="hero hero--geral">
+  <div>
+    <p class="sobretitulo">Temporada {{ (competicao.inicio or '')[:4] }}</p>
+    <h1>{{ competicao.nome }}</h1>
+    <p class="hero__sub">
+      {{ competicao.inicio | data_br(False) }} a {{ competicao.fim | data_br(False) }}
+      · Rodada atual <strong>{{ competicao.rodada_atual or '—' }}</strong>
+    </p>
+  </div>
+  <div class="hero__stats">
+    <div class="stat"><span class="stat__valor">{{ resumo.jogos }}</span><span class="stat__rotulo">jogos disputados</span></div>
+    <div class="stat"><span class="stat__valor">{{ resumo.gols }}</span><span class="stat__rotulo">gols</span></div>
+    <div class="stat"><span class="stat__valor">{{ '%.2f' | format(resumo.media_gols) | replace('.', ',') }}</span><span class="stat__rotulo">gols por jogo</span></div>
+    <div class="stat"><span class="stat__valor">{{ '%.0f' | format(resumo.over25) }}%</span><span class="stat__rotulo">jogos com 3+ gols</span></div>
+  </div>
+</section>
+
+<section class="card card--fino">
+  <div class="card__cab">
+    <h2>Quem vence?</h2>
+    <p class="texto-suave">Distribuição dos resultados em {{ resumo.jogos }} jogos</p>
+  </div>
+  <div class="barra-resultados" role="img" aria-label="Mandante {{ resumo.mandante }}%, empate {{ resumo.empate }}%, visitante {{ resumo.visitante }}%">
+    <span class="seg seg--casa" style="flex: {{ resumo.mandante }}"><b>{{ '%.0f' | format(resumo.mandante) }}%</b> mandante</span>
+    <span class="seg seg--empate" style="flex: {{ resumo.empate }}"><b>{{ '%.0f' | format(resumo.empate) }}%</b> empate</span>
+    <span class="seg seg--fora" style="flex: {{ resumo.visitante }}"><b>{{ '%.0f' | format(resumo.visitante) }}%</b> visitante</span>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card__cab">
+    <h2>Classificação</h2>
+    <div class="legenda-zonas">
+      <span class="zona zona--liberta">Libertadores</span>
+      <span class="zona zona--pre">Pré-Libertadores</span>
+      <span class="zona zona--sula">Sul-Americana</span>
+      <span class="zona zona--z4">Rebaixamento</span>
+    </div>
+  </div>
+  <div class="tabela-wrap">
+    <table class="tabela tabela--classificacao">
+      <thead>
+        <tr>
+          <th class="num">#</th><th>Clube</th><th class="num">Pts</th><th class="num">J</th>
+          <th class="num">V</th><th class="num">E</th><th class="num">D</th>
+          <th class="num esconde-sm">GM</th><th class="num esconde-sm">GC</th><th class="num">SG</th>
+          <th class="esconde-sm">Aproveitamento</th><th class="esconde-xs">Últimos 5</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tabela %}
+        <tr class="linha-zona linha-zona--{{ t.zona.chave }}">
+          <td class="num"><span class="pos">{{ t.posicao }}</span></td>
+          <td>
+            <a class="clube" href="/time/{{ t.id_time }}" hx-get="/time/{{ t.id_time }}" hx-target="#conteudo" hx-push-url="true">
+              {{ escudo(t.escudo, t.sigla, "sm") }}<span>{{ t.nome }}</span>
+            </a>
+          </td>
+          <td class="num forte">{{ t.pontos }}</td>
+          <td class="num">{{ t.jogos }}</td>
+          <td class="num">{{ t.vitorias }}</td>
+          <td class="num">{{ t.empates }}</td>
+          <td class="num">{{ t.derrotas }}</td>
+          <td class="num esconde-sm">{{ t.gm }}</td>
+          <td class="num esconde-sm">{{ t.gc }}</td>
+          <td class="num">{{ t.sg | sinal }}</td>
+          <td class="esconde-sm">
+            <span class="medidor" title="{{ t.aproveitamento }}%"><span style="width: {{ t.aproveitamento }}%"></span></span>
+            <span class="medidor__txt">{{ '%.0f' | format(t.aproveitamento) }}%</span>
+          </td>
+          <td class="esconde-xs">{{ forma(t.forma) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="grade grade--2">
+  <section class="card">
+    <div class="card__cab">
+      <h2>Corrida pelo topo</h2>
+      <p class="texto-suave">Pontos acumulados dos 6 primeiros, rodada a rodada</p>
+    </div>
+    <div class="grafico" data-grafico="corrida"></div>
+  </section>
+  <section class="card">
+    <div class="card__cab">
+      <h2>Ataque x defesa</h2>
+      <p class="texto-suave">Gols marcados e sofridos por jogo. Canto superior direito: ataque forte e defesa sólida</p>
+    </div>
+    <div class="grafico" data-grafico="ataque_defesa"></div>
+  </section>
+</div>
+
+<div class="grade grade--2">
+  <section class="card">
+    <div class="card__cab"><h2>Artilharia</h2><p class="texto-suave">Top 10 do campeonato</p></div>
+    <div class="tabela-wrap">
+      <table class="tabela">
+        <thead><tr><th class="num">#</th><th>Jogador</th><th class="num">Gols</th><th class="num">Assist.</th><th class="num esconde-xs">Pên.</th><th class="num esconde-xs">Gols/j</th></tr></thead>
+        <tbody>
+          {% for a in artilheiros %}
+          <tr>
+            <td class="num"><span class="pos">{{ loop.index }}</span></td>
+            <td>
+              <div class="jogador">
+                {{ escudo(a.escudo, a.sigla, "sm") }}
+                <div><strong>{{ a.jogador }}</strong><small class="texto-suave">{{ a.nome }}</small></div>
+              </div>
+            </td>
+            <td class="num forte">{{ a.gols }}</td>
+            <td class="num">{{ a.assistencias }}</td>
+            <td class="num esconde-xs">{{ a.penaltis }}</td>
+            <td class="num esconde-xs">{{ '%.2f' | format(a.gols / a.jogos) if a.jogos else '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card__cab"><h2>Gols por rodada</h2><p class="texto-suave">Média de gols por jogo em cada rodada</p></div>
+    <div class="grafico" data-grafico="gols_rodada"></div>
+    <div class="card__cab card__cab--sub"><h3>Placares mais comuns</h3></div>
+    <div class="placares">
+      {% for p in graficos.placares %}
+      <div class="placar-chip"><span>{{ p.placar }}</span><small>{{ p.qtd }}×</small></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<div class="grade grade--2">
+  {% for titulo, lista in [("Melhores mandantes", mandante), ("Melhores visitantes", visitante)] %}
+  <section class="card">
+    <div class="card__cab"><h2>{{ titulo }}</h2><p class="texto-suave">Aproveitamento só {{ 'em casa' if loop.first else 'fora de casa' }}</p></div>
+    <ol class="ranking">
+      {% for t in lista %}
+      <li>
+        <span class="pos">{{ t.pos }}</span>
+        <a class="clube" href="/time/{{ t.id_time }}" hx-get="/time/{{ t.id_time }}" hx-target="#conteudo" hx-push-url="true">{{ escudo(t.escudo, t.sigla, "sm") }}<span>{{ t.nome }}</span></a>
+        <span class="ranking__det texto-suave">{{ t.v }}V {{ t.e }}E {{ t.d }}D</span>
+        <span class="medidor"><span style="width: {{ t.aproveitamento }}%"></span></span>
+        <strong class="ranking__val">{{ '%.0f' | format(t.aproveitamento) }}%</strong>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+</div>
+
+<section class="card">
+  <div class="card__cab"><h2>Analise um time</h2><p class="texto-suave">Desempenho, tendências, calendário e próximo adversário</p></div>
+  <div class="grade-times">
+    {% for t in times %}
+    <a class="time-tile" href="/time/{{ t.id_time }}" hx-get="/time/{{ t.id_time }}" hx-target="#conteudo" hx-push-url="true">
+      {{ escudo(t.escudo, t.sigla, "md") }}<span>{{ t.nome }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<script type="application/json" id="dados-graficos">{{ graficos | tojson_safe }}</script>
+{% endblock %}

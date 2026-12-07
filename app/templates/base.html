@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Brasileirão Série A · Análises{% endblock %}</title>
+  <meta name="description" content="Classificação, artilharia e análises de desempenho dos times do Campeonato Brasileiro Série A.">
+  <script>
+    // Aplica o tema antes de pintar a página (evita piscar)
+    (function () {
+      var t = localStorage.getItem("tema");
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js" defer></script>
+  <script src="{{ url_for('static', path='js/app.js') }}" defer></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="topo__inner">
+      <a class="marca" href="/">
+        <span class="marca__logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 9l6 4.4-2.3 7h-7.4L10 13.4z" fill="currentColor"/></svg>
+        </span>
+        <span>
+          <strong>Brasileirão</strong>
+          <small>Série A · {{ (competicao.inicio or '')[:4] if competicao else '' }}</small>
+        </span>
+      </a>
+
+      <nav class="nav">
+        <a href="/" class="nav__link {% if pagina == 'geral' %}is-ativo{% endif %}">Visão geral</a>
+        {% if times %}
+        <label class="seletor">
+          <span class="sr-only">Escolha um time</span>
+          <select id="seletor-time" aria-label="Escolha um time">
+            <option value="">Analisar um time…</option>
+            {% for t in times %}
+            <option value="{{ t.id_time }}" {% if r and r.perfil.id_time == t.id_time %}selected{% endif %}>{{ t.nome }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        {% endif %}
+        <button class="tema" id="tema" type="button" aria-label="Alternar tema claro/escuro">
+          <svg class="tema__sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+          <svg class="tema__lua" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  {% if demo %}
+  <div class="aviso-demo">Modo demonstração: clubes, jogadores e resultados fictícios gerados localmente.</div>
+  {% endif %}
+
+  <main id="conteudo" class="pagina">
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <div>Desenvolvido por <strong>Michael Chaves</strong></div>
+    <div class="rodape__fonte">
+      Dados: <a href="https://www.football-data.org/" target="_blank" rel="noopener">football-data.org</a>
+      {% if atualizado_em %} · atualizado {{ atualizado_em | data_br }}{% endif %}
+    </div>
+  </footer>
+</body>
+</html>

@@ -2,7 +2,7 @@ name: Deploy Dokploy
 
 on:
   workflow_run:
-    workflows: ["Build and Push Streamlit Image"]
+    workflows: ["Build and Push Image"]
     types:
       - completed
 
